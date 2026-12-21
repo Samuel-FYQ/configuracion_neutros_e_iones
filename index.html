@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reto de configuración electrónica: átomos e iones</title>
+<style>
+:root{--az:#1769c2;--ve:#14845f;--ro:#c0362c;--tx:#15324a;--c:var(--az)}
+*{box-sizing:border-box}
+body{margin:0;background:#eef6fa;color:var(--tx);font:17px/1.5 "Trebuchet MS",Verdana,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1{font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.15;margin:.3em 0}
+h2,h3{margin:.3em 0}
+.card{background:#fff;border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 4px 18px #1769c21c}
+button,input,select{font:inherit;min-height:48px;border-radius:12px;border:2px solid #b8d3e6;padding:8px 14px;background:#fff;color:var(--tx)}
+button{cursor:pointer;font-weight:bold;transition:transform .15s}
+button:active{transform:scale(.95)}
+:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+.pri{background:var(--ve);border-color:var(--ve);color:#fff;width:100%;margin-top:12px}
+input[type=text],input[type=number],select{width:100%}
+label{display:block;font-weight:bold;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.row>*{flex:1}
+.ok input,.ok select,.ok.conf{border-color:var(--ve);background:#e5f6ee}
+.ko input,.ko select,.ko.conf{border-color:var(--ro);background:#fdeceb}
+.conf{border:2px dashed #b8d3e6;border-radius:14px;padding:12px;min-height:62px;font:1.5rem Georgia,serif}
+sup{font-size:.65em}
+.sym{border:4px solid var(--c);border-radius:20px;text-align:center;padding:10px;background:color-mix(in srgb,var(--c) 9%,#fff)}
+.sym b{font:3.2rem Georgia,serif;color:var(--c)}
+.cat{--c:#c76200}.an{--c:#7446bd}
+.fb{border-left:6px solid var(--ro);background:#fdf3f2;padding:10px 14px;border-radius:10px}
+.fb.good{border-color:var(--ve);background:#e9f7f0}
+.bar{height:14px;background:#d5e6f1;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--az),var(--ve));transition:width .5s}
+.stats{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:.9rem}
+summary{cursor:pointer;font-weight:bold;min-height:36px}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #d5e6f1;padding:6px;text-align:left}
+svg{display:block;margin:auto;max-width:100%}
+.lost{fill:#e0362c;animation:out 2s 1s forwards}
+.gain{fill:#14a06d;animation:in 2s 1s both}
+@keyframes out{to{transform:translate(var(--x),var(--y));opacity:.25}}
+@keyframes in{from{transform:translate(var(--x),var(--y));opacity:0}}
+.dip{border:10px double var(--az);background:#fff;text-align:center;padding:24px;margin:14px 0;font-family:Georgia,serif}
+.dip h2{font-size:2rem;color:var(--az)}.dip .n{font-size:1.8rem;border-bottom:2px solid var(--ve);overflow-wrap:anywhere}
+.dip .g{font-size:3rem;color:var(--ve)}
+ .ex{padding:12px;margin:8px 0}.ex p{margin:4px 0}
+.ex button,.ex select{min-height:44px;padding:4px}
+.top{display:flex;gap:10px;align-items:center}.top .sym{padding:2px 14px;border-width:3px}.top .sym b{font-size:2rem}.top>div:nth-child(2){flex:1;font-size:clamp(1.1rem,4.8vw,1.35rem)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.field{border:2px solid #b8d3e6;border-radius:12px;padding:6px 10px;text-align:left;background:#fff}
+.field b{float:right;font-size:1.3rem;min-width:2ch}
+.ex .conf{display:block;width:100%;min-height:52px;font:1.3rem Georgia,serif;text-align:left;padding:8px}
+.ex .field.ok,.ex .conf.ok{border-color:var(--ve);background:#e5f6ee}.ex .field.ko,.ex .conf.ko{border-color:var(--ro);background:#fdeceb}
+.ex .on{box-shadow:0 0 0 3px #f2a900}
+.pad{display:grid;gap:5px;margin:6px 0}.subs{grid-template-columns:repeat(6,1fr)}.nums{grid-template-columns:repeat(5,1fr)}.subs button{background:#e3f0fa}
+.act{display:flex;gap:6px}.act .pri{flex:2;margin:0}.act button{flex:1}
+.ex .fb{margin:6px 0;font-size:.9rem;padding:4px 10px}
+.ex .pri{position:sticky;bottom:6px}
+#anim svg{width:180px}
+#help{position:fixed;inset:auto 8px 8px;max-height:92dvh;overflow:auto;z-index:5;background:#fff;border-radius:20px;padding:10px;box-shadow:0 0 0 100vmax #15324a80;max-width:420px;margin:auto;text-align:center}
+#help svg{width:100%;max-height:68dvh}#help p{margin:4px;font-size:.9rem}
+@media(min-width:1100px){#help{inset:20px 20px auto auto;width:340px;box-shadow:0 4px 24px #15324a40}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
+@page{size:A4 landscape;margin:10mm}
+@media print{body{background:#fff}main{max-width:none}main>:not(.dip){display:none}.dip{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<noscript>Activa JavaScript para realizar la actividad.</noscript>
+<script>
+const SY="H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca".split(" ");
+const NM="Hidrógeno Helio Litio Berilio Boro Carbono Nitrógeno Oxígeno Flúor Neón Sodio Magnesio Aluminio Silicio Fósforo Azufre Cloro Argón Potasio Calcio".split(" ");
+const OR=[["1s",2],["2s",2],["2p",6],["3s",2],["3p",6],["4s",2]];
+const CAT=[[3,1],[4,2],[11,1],[12,2],[13,3],[19,1],[20,2]];
+const AN=[[7,-3],[8,-2],[9,-1],[15,-3],[16,-2],[17,-1]];
+const BL=["Átomos neutros (Z de 1 a 10)","Átomos neutros (Z de 11 a 20)","Cationes","Aniones","Mezcla","Identifica el elemento y su carga"];
+const ERR={p:"Número de protones",e:"Número de electrones",signo:"Sentido del intercambio de electrones en iones",neu:"Escribir la configuración del átomo neutro en un ion",exp:"Olvidar algún exponente",cap:"Superar la capacidad de un subnivel",ord:"Orden de llenado de los subniveles",fill:"Dejar subniveles incompletos antes de pasar al siguiente",sum:"Suma de los exponentes",el:"Identificación del elemento",ch:"Carga del ion"};
+const KEY="retoConfig_v1";
+let S;
+
+const cfg=n=>{const r=[];for(const[s,m]of OR){if(n<1)break;r.push([s,Math.min(n,m)]);n-=m}return r};
+const fmt=t=>t.map(([s,e])=>s+(e?`<sup>${e}</sup>`:"<sup>?</sup>")).join(" ");
+const chg=c=>c?`<sup>${Math.abs(c)>1?Math.abs(c):""}${c>0?"+":"−"}</sup>`:"";
+const kind=c=>c>0?"cat":c<0?"an":"neu";
+const esc=s=>s.replace(/[&<>"]/g,x=>`&#${x.charCodeAt(0)};`);
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function build(){
+  const neu=(a,b)=>Array.from({length:b-a+1},(_,i)=>[a+i,0]);
+  const all=neu(1,20), take=(a,n)=>mix(a).slice(0,n);
+  const b=[take(neu(1,10),5),take(neu(11,20),5),take(CAT,5),take(AN,5)];
+  const used=new Set(b.flat().map(String));
+  const fresh=(a,n)=>mix(a).sort((x,y)=>used.has(String(x))-used.has(String(y))).slice(0,n);
+  b.push(mix([...fresh(all,2),...fresh(CAT,2),...fresh(AN,1)]));
+  b.push(mix([...take(all,2),...take(CAT,2),...take(AN,1)]));
+  return b.flat().map(([z,c])=>({z,c}));
+}
+const blank=()=>({p:"",e:"",el:"",ch:"",t:[],tries:0,done:false,ok:{},msg:""});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.q&&d.q.length===30&&d.cur)return d}catch(e){}return null}
+
+/* Diagnóstico de la configuración: null si es correcta */
+function diag(t,n,z){
+  if(t.some(x=>!x[1]))return"exp";
+  if(t.some(([s,e])=>e>(s[1]==="s"?2:6)))return"cap";
+  if(t.some(([s],i)=>!OR[i]||OR[i][0]!==s))return"ord";
+  const sum=t.reduce((a,x)=>a+x[1],0);
+  if(sum!==n)return n!==z&&sum===z?"neu":"sum";
+  return String(t)===String(cfg(n))?null:"fill";
+}
+
+function check(){
+  const q=S.q[S.i],u=S.cur,id=S.i>=25,n=q.z-q.c;
+  if(u.done)return;
+  if(id?(!u.el||u.ch===""):(u.p===""||u.e===""||!u.t.length)){u.msg="Completa todos los apartados antes de comprobar. Este intento no cuenta.";return}
+  u.tries++;
+  const lv=u.tries,bad=[],tips=[];
+  const add=(k,a,b)=>{bad.push(k);tips.push(lv<2?a:b)};
+  if(id){
+    u.ok={el:+u.el===q.z,ch:+u.ch===q.c};
+    if(!u.ok.el)add("el","Elemento: ¿qué es lo que identifica a un elemento, los protones o los electrones?",`Elemento: busca el que tiene número atómico ${q.z}. No te guíes por el total de electrones.`);
+    if(!u.ok.ch)add("ch","Carga: compara los electrones de la configuración con los protones.",`Carga: suma los exponentes (electrones) y calcula protones (${q.z}) menos electrones. El resultado, con su signo, es la carga.`);
+  }else{
+    const d=diag(u.t,n,q.z);
+    u.ok={p:+u.p===q.z,e:+u.e===n,t:!d};
+    if(!u.ok.p)add("p","Protones: recuerda qué indica el número atómico Z. Al formarse un ion el núcleo no cambia.",`Protones: son siempre iguales a Z (aquí Z = ${q.z}), tenga o no carga.`);
+    if(!u.ok.e){
+      const how=q.c?`Este ${q.c>0?"catión ha perdido":"anión ha ganado"} ${Math.abs(q.c)} electrón(es) respecto al átomo neutro, que tiene ${q.z}.`:`Es un átomo neutro: tiene tantos electrones como protones (${q.z}).`;
+      if(q.c&&+u.e===q.z+q.c)add("signo","Electrones: revisa el signo. La carga positiva indica pérdida y la negativa, ganancia.",how);
+      else add("e",q.c?"Electrones: la carga indica cuántos se han ganado o perdido.":"Electrones: fíjate en que no hay carga.",how);
+    }
+    if(d){
+      const M={exp:["Hay algún subnivel sin exponente.","Pulsa un número justo después de cada subnivel."],
+      cap:["Algún subnivel tiene demasiados electrones.","Máximos: s admite 2 y p admite 6."],
+      ord:["Revisa el orden de los subniveles (no repitas ninguno).","Sigue las diagonales del diagrama de Moeller, empezando por 1s y sin saltarte ninguno."],
+      neu:["¿Has tenido en cuenta la carga?","Has escrito la configuración del átomo neutro. Modifica el número de electrones según la carga."],
+      sum:["La suma de los exponentes no es correcta.",`Los exponentes deben sumar los electrones de la especie. El átomo neutro tiene ${q.z} y la carga es ${q.c>0?"+":""}${q.c}.`],
+      fill:["Has pasado a un subnivel sin completar el anterior.","Llena cada subnivel al máximo antes de empezar el siguiente; solo el último puede quedar incompleto."]};
+      add(d,"Configuración: "+M[d][0],"Configuración: "+M[d][1]);
+    }
+  }
+  S.res[S.i]=S.res[S.i]||{errs:[],first:false};
+  S.res[S.i].errs.push(...bad);
+  if(!bad.length){u.done=true;S.res[S.i].first=lv===1;u.msg=mix(["¡Excelente!","¡Muy bien razonado!","¡Perfecto, sigue así!","¡Gran trabajo!"])[0]+(lv===1?" Acierto al primer intento.":" Has sabido corregirlo.")}
+  else if(lv<3)u.msg=`<b>${lv===1?"Pista":"Explicación"} (intento ${lv} de 3)</b><br>${tips.join("<br>")}`;
+  else{u.done=true;u.msg=`<b>Solución</b><br>${solution(q,id)}<br>¡Ánimo! En el siguiente puedes conseguirlo.`}
+}
+
+function solution(q,id){
+  const n=q.z-q.c,k=Math.abs(q.c),name=SY[q.z-1]+chg(q.c);
+  const ion=q.c?`El átomo neutro ${SY[q.z-1]} tiene ${q.z} electrones (${fmt(cfg(q.z))}). ${q.c>0?`Pierde ${k} del nivel más externo`:`Gana ${k}`}: ${q.z} ${q.c>0?"−":"+"} ${k} = ${n}.`:`Al ser neutro, tiene tantos electrones como protones.`;
+  return (id?`Z = ${q.z} corresponde a ${NM[q.z-1]}. La configuración suma ${n} electrones; carga = ${q.z} − ${n} = ${q.c>0?"+":""}${q.c}. Es <b>${name}</b>.`:`<b>${name}</b>: ${q.z} protones, ${n} electrones, <b>${fmt(cfg(n))}</b>.<br>Los ${n} electrones se colocan en orden 1s, 2s, 2p, 3s, 3p, 4s, completando cada subnivel.`)+"<br>"+ion;
+}
+
+function moeller(){
+  const L="spdf",C=["²","⁶","¹⁰","¹⁴"],x=l=>55+l*80,y=n=>30+(n-1)*40;
+  let a="",t="";
+  for(let n=1;n<=7;n++)for(let l=0;l<4&&l<n&&n+l<=8;l++)t+=`<text x="${x(l)}" y="${y(n)+6}" text-anchor="middle" font-size="20" fill="#15324a" stroke="#fff" stroke-width="5" paint-order="stroke">${n}${L[l]}${C[l]}</text>`;
+  for(let k=1;k<=8;k++){const p=[];for(let l=3;l>=0;l--){const n=k-l;if(n>l&&n<=7)p.push([n,l])}
+    const f=p[0],b=p[p.length-1];
+    a+=`<line x1="${x(f[1])+40}" y1="${y(f[0])-20}" x2="${x(b[1])-36}" y2="${y(b[0])+18}" stroke="#679bd6" stroke-width="2.5" marker-end="url(#f)"/>`}
+  return `<svg viewBox="0 0 340 295" role="img" aria-label="Diagrama de Moeller con los electrones que caben en cada subnivel"><defs><marker id="f" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#679bd6"/></marker></defs>${a}${t}</svg><p>El número pequeño indica el máximo de electrones que caben.<br>s: 1 orbital (2 e⁻) · p: 3 orbitales (6 e⁻)<br>d: 5 orbitales (10 e⁻) · f: 7 orbitales (14 e⁻)</p>`;
+}
+
+function anim(q){
+  const n=q.z-q.c,tot=Math.max(n,q.z),cap=[2,8,8,2];
+  let s=`<circle cx="120" cy="120" r="22" fill="#15324a"/><text x="120" y="125" fill="#fff" text-anchor="middle" font-size="13">${q.z} p⁺</text>`,i=0;
+  for(let h=0;h<4&&i<tot;h++){const r=42+h*20;s+=`<circle cx="120" cy="120" r="${r}" fill="none" stroke="#b8d3e6"/>`;
+    for(let j=0;j<cap[h]&&i<tot;j++,i++){const a=j/cap[h]*6.283,cx=120+r*Math.cos(a),cy=120+r*Math.sin(a);
+      const c=i>=n?"lost":i>=q.z?"gain":"";
+      s+=`<circle cx="${cx}" cy="${cy}" r="6" fill="#1769c2" class="${c}" style="--x:${Math.cos(a)*40}px;--y:${Math.sin(a)*40}px"/>`}}
+  return `<div id="anim"><svg width="260" viewBox="0 0 240 240">${s}</svg><p>${SY[q.z-1]} → ${SY[q.z-1]}${chg(q.c)}: <b style="color:${q.c>0?"#c0362c":"#14845f"}">${q.c>0?"pierde":"gana"} ${Math.abs(q.c)} e⁻</b>. Los protones siguen siendo ${q.z}.</p><button data-a="replay">Repetir animación</button></div>`;
+}
+
+const first=(a=0,b=30)=>S.res.slice(a,b).filter(r=>r&&r.first).length;
+const num=x=>x.toFixed(1).replace(".",",");
+function header(){
+  const d=S.i+(S.cur.done?1:0),f=first();
+  return `<div class="bar" role="progressbar" aria-valuenow="${d}" aria-valuemax="30"><i style="width:${d/.3}%"></i></div><div class="stats"><span>Completados: <b>${d}/30</b></span><span>Al primer intento: <b>${f}</b></span><span>Aciertos: <b>${d?Math.round(f/d*100):0} %</b></span></div>`;
+}
+
+function exercise(){
+  const q=S.q[S.i],u=S.cur,id=S.i>=25,n=q.z-q.c,f=u.f||"p";
+  const st=k=>k in u.ok?(u.ok[k]?"ok":"ko"):"";
+  const mark=k=>k in u.ok?(u.ok[k]?" ✅":" ❌"):"";
+  const on=k=>!u.done&&f===k?"on":"";
+  const good=Object.values(u.ok).every(Boolean);
+  const msg=u.msg?`<div class="fb ${u.done&&good?"good":""}" role="status"><p>${u.msg}</p></div>`:"";
+  let h=header()+`<div class="card ex ${id?"":kind(q.c)}"><div class="top">${id?"":`<div class="sym"><b>${SY[q.z-1]}${chg(q.c)}</b></div>`}<div><b>Z = ${q.z}</b>${id?"":` &nbsp; <b>Carga: ${q.c>0?"+":q.c<0?"−":""}${Math.abs(q.c)}</b>`}</div><button data-a="help">Moeller</button></div>`;
+  if(id){
+    h+=`<div class="conf">${fmt(cfg(n))}</div><div class="two"><label class="${st("el")}">Elemento${mark("el")}<select data-f="el" ${u.done?"disabled":""}><option value="">Elige…</option>${SY.map((s,i)=>`<option value="${i+1}" ${u.el==i+1?"selected":""}>${s} (${NM[i]})</option>`).join("")}</select></label>
+    <label class="${st("ch")}">Carga${mark("ch")}<select data-f="ch" ${u.done?"disabled":""}><option value="">Elige…</option>${[3,2,1,0,-1,-2,-3].map(c=>`<option value="${c}" ${u.ch!==""&&+u.ch===c?"selected":""}>${c?(c>0?"+":"−")+Math.abs(c):"0 (neutro)"}</option>`).join("")}</select></label></div>`;
+  }else{
+    h+=`<div class="two">${[["p","Protones"],["e","Electrones"]].map(([k,t])=>`<button class="field ${st(k)} ${on(k)}" data-a="sel" data-v="${k}">${t}${mark(k)} <b>${esc(u[k])||"?"}</b></button>`).join("")}</div>
+    <button class="conf ${st("t")} ${on("t")}" data-a="sel" data-v="t" aria-live="polite">${fmt(u.t)||"<small>Configuración: pulsa subnivel y exponente</small>"}${mark("t")}</button>`;
+  }
+  if(u.done)h+=msg+`<button class="pri" data-a="next">${S.i%5===4?"Ver resultados del bloque":"Siguiente ejercicio"}</button>`+(q.c?anim(q):"");
+  else{
+    if(!id)h+=`<div class="pad subs">${["1s","2s","3s","4s","2p","3p"].map(s=>`<button data-a="sub" data-v="${s}">${s}</button>`).join("")}</div><div class="pad nums">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-a="dig" data-v="${d}">${d}</button>`).join("")}</div>`;
+    h+=msg+`<div class="act">${id?"":`<button data-a="del">⌫ Borrar</button><button data-a="clr">Limpiar</button>`}<button class="pri" data-a="check">Comprobar respuesta</button></div>`;
+  }
+  return h+`</div>${help?`<div id="help" role="dialog" aria-label="Diagrama de Moeller">${moeller()}<button data-a="help">Cerrar diagrama</button></div>`:""}`;
+}
+
+const table=()=>`<table><tr><th>Bloque</th><th>Al 1.er intento</th></tr>${BL.map((b,i)=>`<tr><td>${i+1}. ${b}</td><td>${first(i*5,i*5+5)}/5</td></tr>`).join("")}</table>`;
+
+function end(){
+  const f=first(),g=num(f/3),pc=num(f/.3),cnt={};
+  S.res.forEach(r=>r&&r.errs.forEach(k=>cnt[k]=(cnt[k]||0)+1));
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  return `<div class="card"><h1>Resultados finales</h1><p><b>${esc(S.name)}</b><br>Fecha: ${S.date}<br>Ejercicios completados: 30/30<br>Aciertos al primer intento: ${f}<br>Porcentaje de aciertos: ${pc} %<br>Calificación: <b>${g} / 10</b></p>${table()}<h3>Errores más frecuentes</h3><ul>${top.map(([k,v])=>`<li>${ERR[k]}: ${v}</li>`).join("")||"<li>Ningún error. ¡Impresionante!</li>"}</ul></div>
+  <div class="dip"><h2>Diploma de finalización</h2><p>Se reconoce que</p><p class="n">${esc(S.name)}</p><p>ha completado el «Reto de configuración electrónica: átomos e iones»<br>de Física y Química, 3.º de ESO</p><div class="g">${g} / 10</div><p>${f} de 30 aciertos al primer intento (${pc} %)<br>${S.date}</p></div>
+  <button class="pri" data-a="print">Imprimir o guardar como PDF</button><p><button data-a="reset">Empezar una actividad nueva</button></p>`;
+}
+
+function render(){
+  let h;
+  if(!S)h=`<h1>Reto de configuración electrónica: átomos e iones</h1><div class="card"><p>Resolverás 30 ejercicios en 6 bloques sobre átomos neutros, cationes y aniones.</p><ul><li>Indica protones, electrones y configuración electrónica (en el último bloque, el elemento y su carga).</li><li>Tienes 3 intentos: pista, explicación y solución.</li><li>La nota sobre 10 se calcula con los aciertos al primer intento.</li></ul><label for="nom">Nombre y apellidos</label><input type="text" id="nom" maxlength="70" autocomplete="name"><p id="aviso" role="alert"></p><button class="pri" data-a="start">Comenzar la actividad</button></div>`;
+  else if(S.view==="end")h=end();
+  else if(S.view==="block"){const b=S.i/5|0,f=first(b*5,b*5+5);
+    h=header()+`<div class="card"><h2>Bloque ${b+1} completado</h2><p style="font-size:2rem">${"⭐".repeat(f)||"💪"}</p><p>${f} de 5 al primer intento. ${f===5?"¡Pleno!":f>=3?"¡Buen ritmo, continúa!":"Cada error enseña algo: ¡a por el siguiente!"}</p>${table()}<button class="pri" data-a="cont">${b<5?"Continuar al bloque "+(b+2):"Ver resultados finales y diploma"}</button></div>`}
+  else h=exercise();
+  document.getElementById("app").innerHTML=h+(S&&S.view!=="end"?`<p><small>${esc(S.name)}. Progreso guardado en este dispositivo.</small> <button data-a="reset">Reiniciar</button></p>`:"");
+}
+
+let armed=false,help=false;
+function act(a,v,btn){
+  if(a==="start"){const name=document.getElementById("nom").value.trim();
+    if(name.length<3){document.getElementById("aviso").textContent="Escribe tu nombre y apellidos para comenzar.";return}
+    S={name,q:build(),i:0,view:"ex",cur:blank(),res:[],date:""}}
+  else if(a==="help")help=!help;
+  else if(a==="print"){window.print();return}
+  else if(a==="replay"){const el=document.getElementById("anim");el.outerHTML=anim(S.q[S.i]);return}
+  else if(a==="reset"){
+    if(!armed){armed=true;btn.textContent="Pulsa otra vez para borrar el progreso";setTimeout(()=>{armed=false;render()},4000);return}
+    armed=false;S=null;try{localStorage.removeItem(KEY)}catch(e){}}
+  else{const u=S.cur;
+    const f=u.f||"p";
+    if(a==="sel")u.f=v;
+    if(a==="sub"&&!u.done){u.f="t";if(u.t.length<8)u.t.push([v,0]);delete u.ok.t}
+    if(a==="dig"&&!u.done){
+      if(f==="t"){if(u.t.length&&+v>0&&+v<9){u.t[u.t.length-1][1]=+v;delete u.ok.t}}
+      else{u[f]=u[f].length<2?u[f]+v:v;delete u.ok[f]}}
+    if(a==="del"){if(f==="t")u.t.pop();else u[f]=u[f].slice(0,-1);delete u.ok[f]}
+    if(a==="clr"){u.p=u.e="";u.t=[];u.ok={};u.f="p"}
+    if(a==="check")check();
+    if(a==="next"){if(S.i%5===4)S.view="block";else{S.i++;S.cur=blank()}}
+    if(a==="cont"){if(S.i<29){S.i++;S.cur=blank();S.view="ex"}else{S.view="end";S.date=new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"})}}
+  }
+  if(S)save();
+  render();
+  if(a==="start"||a==="next"||a==="cont")window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)act(b.dataset.a,b.dataset.v,b)});
+document.addEventListener("input",e=>{const f=e.target.dataset.f;if(f&&S){S.cur[f]=e.target.value;save()}});
+document.addEventListener("keydown",e=>{if(!S||S.view!=="ex"||S.i>=25||S.cur.done||e.ctrlKey||e.metaKey)return;
+  if(/^[0-9]$/.test(e.key))act("dig",e.key);else if(e.key==="Backspace"){e.preventDefault();act("del")}});
+S=load();
+render();
+</script>
+</body>
+</html>
